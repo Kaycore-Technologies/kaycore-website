@@ -130,3 +130,18 @@ test('Footer: the KayHealth-only call-to-action wording is gone from the source'
   const text = read('components/Footer.tsx');
   assert.ok(!/transform patient care|clinical AI team/i.test(text));
 });
+
+// The kaycore.com chatbot must describe KayHealth the way the card does (K7 clean-up).
+test('chatbot prompt: the KayHealth line matches the card and passes the banned rules', () => {
+  const line = read('app/api/chat/route.ts')
+    .split('\n')
+    .find((l) => l.startsWith('- KayHealth:'));
+  assert.ok(line, 'KayHealth line not found in the chat system prompt');
+  for (const [name, re] of banned) {
+    if (name === 'ISO (any)' || name === '"best"' || name === '"leading"') continue;
+    assert.ok(!re.test(line), `chat prompt KayHealth line contains banned claim: ${name}`);
+  }
+  assert.ok(!/\bAI\b|CDSCO|compliance|regulatory|medical software/i.test(line), 'chat prompt describes KayHealth as AI, regulatory or compliance');
+  assert.match(line, /front desk/i);
+  assert.match(line, /founding clinics in Lucknow/i);
+});

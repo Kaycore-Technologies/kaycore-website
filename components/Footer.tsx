@@ -9,8 +9,10 @@ import { services, industries, globalOffices } from '@/components/company-data';
 export function Footer() {
   const currentYear = new Date().getFullYear();
   const pathname = usePathname();
-  const hideFooterCTA = pathname === '/contact';
   const isKayHealth = pathname.startsWith('/kayhealth');
+  // /kayhealth is a short card with its own single call to action (KH-294); the band's
+  // "transform patient care" / "clinical AI team" wording is unproven, so it is not shown there.
+  const hideFooterCTA = pathname === '/contact' || isKayHealth;
 
   // Theme-aware classes
   const footerBg = isKayHealth ? 'bg-slate-50' : 'bg-surface/50';

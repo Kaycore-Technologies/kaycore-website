@@ -81,3 +81,8 @@ test('unusable addresses never become a link to nowhere', () => {
     assert.match(cta.href, /^mailto:/, `expected fallback for ${JSON.stringify(bad)}`);
   }
 });
+
+test('the footer call-to-action band, with its unproven wording, is hidden on /kayhealth', () => {
+  const text = read('components/Footer.tsx');
+  assert.match(text, /hideFooterCTA = pathname === '\/contact' \|\| isKayHealth/);
+});

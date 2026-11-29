@@ -10,8 +10,7 @@ export function Footer() {
   const currentYear = new Date().getFullYear();
   const pathname = usePathname();
   const isKayHealth = pathname.startsWith('/kayhealth');
-  // /kayhealth is a short card with its own single call to action (KH-294); the band's
-  // "transform patient care" / "clinical AI team" wording is unproven, so it is not shown there.
+  // /kayhealth is a short card with its own single call to action (KH-294), so the band is not shown there.
   const hideFooterCTA = pathname === '/contact' || isKayHealth;
 
   // Theme-aware classes
@@ -40,34 +39,18 @@ export function Footer() {
 
         {/* Call to action bar */}
         {!hideFooterCTA && (
-        <div className={`p-8 md:p-12 mb-20 flex flex-col md:flex-row items-center justify-between gap-8 rounded-3xl ${
-          isKayHealth
-            ? 'bg-gradient-to-r from-blue-600 to-blue-800 shadow-xl'
-            : 'bg-surface/60 border border-line shadow-card'
-        }`}>
+        <div className="p-8 md:p-12 mb-20 flex flex-col md:flex-row items-center justify-between gap-8 rounded-3xl bg-surface/60 border border-line shadow-card">
           <div className="max-w-xl text-center md:text-left">
-            {isKayHealth ? (
-              <h3 className="text-2xl md:text-3xl font-display font-bold mb-2 text-white">
-                Ready to transform patient care?
-              </h3>
-            ) : (
-              <p className="text-2xl md:text-3xl font-display font-bold mb-2 text-navy">
-                Ready to elevate your software quality?
-              </p>
-            )}
-            <p className={isKayHealth ? 'text-blue-100/80' : 'text-body'}>
-              {isKayHealth ? 'Schedule a demo with our clinical AI team.' : 'Talk to the senior engineers who will do the work.'}
+            <p className="text-2xl md:text-3xl font-display font-bold mb-2 text-navy">
+              Ready to elevate your software quality?
             </p>
+            <p className="text-body">Talk to the senior engineers who will do the work.</p>
           </div>
           <Link
             href="/contact"
-            className={`inline-flex items-center gap-2 px-8 py-4 font-semibold rounded-xl whitespace-nowrap transition-all hover:scale-[1.02] ${
-              isKayHealth
-                ? 'bg-surface text-blue-700 hover:bg-blue-50 shadow-lg'
-                : 'bg-navy text-on-navy hover:bg-navy-2 shadow-md'
-            }`}
+            className="inline-flex items-center gap-2 px-8 py-4 font-semibold rounded-xl whitespace-nowrap transition-all hover:scale-[1.02] bg-navy text-on-navy hover:bg-navy-2 shadow-md"
           >
-            {isKayHealth ? 'Schedule a Demo' : 'Talk to an Expert'}
+            Talk to an Expert
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
           </Link>
         </div>
@@ -124,7 +107,7 @@ export function Footer() {
             <ul className="space-y-4 text-sm">
               <li>
                 <Link href="/kayhealth" className={`${textColor} ${healthHoverColor} transition-colors flex items-center group py-1.5`}>
-                  AI Healthcare Hub
+                  KayHealth
                   <ArrowUpRight className="w-3 h-3 ml-1 opacity-0 -translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all" />
                 </Link>
               </li>

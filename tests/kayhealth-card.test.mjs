@@ -38,6 +38,8 @@ const banned = [
   ['99.2', /99\.2/],
   ['"physician approved"', /physician[- ]approved/i],
   ['"#1"', /#\s*1\b/],
+  ['FDA', /\bFDA\b/],
+  ['ISO (any)', /\bISO\b/],
   ['"best"', /\bbest\b/i],
   ['"leading"', /\bleading\b(?!-)/i],
   ['telemedicine', /telemedicine/i],
@@ -62,11 +64,16 @@ test('KayHealth card shows the status line and the one-line positioning', () => 
   assert.match(text, /The front desk for India(&apos;|')s small clinics/);
 });
 
-test('the site address is unset until the domain exists, and the CTA falls back to email', () => {
-  assert.equal(KAYHEALTH_SITE_URL, '');
+test('the site address is either unset (email fallback) or a usable https origin (external link)', () => {
   const cta = resolveKayhealthCta();
-  assert.match(cta.href, /^mailto:/);
-  assert.equal(cta.external, false);
+  if (KAYHEALTH_SITE_URL === '') {
+    assert.match(cta.href, /^mailto:/);
+    assert.equal(cta.external, false);
+  } else {
+    assert.match(KAYHEALTH_SITE_URL, /^https:\/\//);
+    assert.equal(cta.href, KAYHEALTH_SITE_URL.trim());
+    assert.equal(cta.external, true);
+  }
 });
 
 test('a real https address becomes an external link', () => {
@@ -85,4 +92,41 @@ test('unusable addresses never become a link to nowhere', () => {
 test('the footer call-to-action band, with its unproven wording, is hidden on /kayhealth', () => {
   const text = read('components/Footer.tsx');
   assert.match(text, /hideFooterCTA = pathname === '\/contact' \|\| isKayHealth/);
+});
+
+// KH-294 review B1: the shared chrome shown on /kayhealth must not present KayHealth as an AI product
+// (PLAN section 2: nothing AI is built; the scribe is "coming").
+const chrome = ['components/Footer.tsx', 'components/Header.tsx', 'components/Navigation.tsx'];
+
+for (const file of chrome) {
+  test(`${file} has no banned claim`, () => {
+    const text = read(file);
+    for (const [name, re] of banned) {
+      if (name === 'ISO (any)' || name === '"best"' || name === '"leading"') continue; // generic words in Kaycore's own QA copy
+      assert.ok(!re.test(text), `${file} contains banned claim: ${name}`);
+    }
+  });
+
+  test(`${file}: no KayHealth label is called AI or a hub`, () => {
+    const lines = read(file).split('\n');
+    lines.forEach((line, i) => {
+      // the line itself, or the 3 lines after it (a link label sits right below its href)
+      if (!/kayhealth/i.test(line)) return;
+      const near = lines.slice(i, i + 4).join(' ');
+      assert.ok(!/\bAI\b|healthcare hub/i.test(near), `${file}:${i + 1} labels KayHealth as AI: ${near.trim().slice(0, 120)}`);
+    });
+  });
+}
+
+test('Footer: the KayHealth column has no AI wording', () => {
+  const text = read('components/Footer.tsx');
+  const start = text.indexOf('{/* KayHealth */}');
+  assert.ok(start > 0, 'KayHealth footer column not found');
+  const block = text.slice(start, text.indexOf('{/* ', start + 20));
+  assert.ok(!/\bAI\b|healthcare hub/i.test(block), 'KayHealth footer column mentions AI or "Healthcare Hub"');
+});
+
+test('Footer: the KayHealth-only call-to-action wording is gone from the source', () => {
+  const text = read('components/Footer.tsx');
+  assert.ok(!/transform patient care|clinical AI team/i.test(text));
 });

@@ -8,8 +8,7 @@ import {
   ProductsSection,
   AICapabilities,
   WhyKaycore,
-  ProcessSection,
-  IntroVideoSection
+  ProcessSection
 } from '@/components/sections';
 import { LeadFormCTA } from '@/components/LeadFormCTA';
 import { DotGridBackground } from '@/components/ui/DotGridBackground';
@@ -59,8 +58,6 @@ export default function HomeContent() {
     <div className="min-h-screen text-ink font-sans relative">
       <DotGridBackground />
       <HeroSection />
-      <div className="section-divider" />
-      <IntroVideoSection />
       <div className="section-divider" />
       <ServicesPreview />
       <div className="section-divider" />

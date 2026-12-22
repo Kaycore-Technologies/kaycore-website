@@ -139,7 +139,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth">
       <head>
-        {/* Applies the saved or system theme before first paint, so the page never flashes */}
+        {/* Applies the saved theme (light by default) before first paint, so the page never flashes */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body

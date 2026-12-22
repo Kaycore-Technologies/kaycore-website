@@ -2,9 +2,9 @@ import KayHealthContent from './KayHealthContent';
 import { pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata({
-  title: 'KayHealth | AI-Powered Healthcare Solutions',
+  title: 'KayHealth | The front desk for small clinics',
   description:
-    'KayHealth brings AI-powered solutions to healthcare, from automated clinical documentation to intelligent telemedicine assistants. HIPAA compliant. Physician approved.',
+    "KayHealth helps a clinic's receptionist book appointments, find patients and run the queue, in Hindi and English. Now onboarding founding clinics in Lucknow.",
   path: '/kayhealth',
   image: '/assets/og-kayhealth.jpg',
   imageAlt: 'KayHealth by Kaycore Technologies',

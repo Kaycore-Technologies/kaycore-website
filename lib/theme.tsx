@@ -1,20 +1,20 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { Monitor, Moon, Sun } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
 
 /*
- * Light / dark theme. The visitor's choice is stored as "light", "dark" or nothing (follow
- * the system). THEME_SCRIPT runs in <head> before first paint, so there is no flash, and it
- * keeps following the system setting while no choice is stored. KayHealth pages ignore the
- * dark class (see the scoped selectors in styles/globals.css).
+ * Light / dark theme. Light is the default for everyone; dark applies only when the visitor
+ * has chosen it (stored as "dark"). THEME_SCRIPT runs in <head> before first paint, so there
+ * is no flash. KayHealth pages ignore the dark class (see the scoped selectors in
+ * styles/globals.css).
  */
 
 const STORAGE_KEY = 'kc-theme';
 
-export const THEME_SCRIPT = `(function(){function a(){try{var p=localStorage.getItem('${STORAGE_KEY}');var d=p==='dark'||(p!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);}catch(e){}}a();try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',a);}catch(e){}window.__kcApplyTheme=a;})();`;
+export const THEME_SCRIPT = `(function(){function a(){try{var d=localStorage.getItem('${STORAGE_KEY}')==='dark';document.documentElement.classList.toggle('dark',d);}catch(e){}}a();window.__kcApplyTheme=a;})();`;
 
-type Preference = 'system' | 'light' | 'dark';
+type Preference = 'light' | 'dark';
 
 declare global {
   interface Window {
@@ -37,49 +37,24 @@ export function useIsDark(): boolean {
   );
 }
 
-const NEXT: Record<Preference, Preference> = { system: 'light', light: 'dark', dark: 'system' };
-const LABEL: Record<Preference, string> = { system: 'System theme', light: 'Light theme', dark: 'Dark theme' };
-
-const PREFERENCE_EVENT = 'kc-theme-preference';
-
-function subscribePreference(onChange: () => void) {
-  window.addEventListener(PREFERENCE_EVENT, onChange);
-  window.addEventListener('storage', onChange);
-  return () => {
-    window.removeEventListener(PREFERENCE_EVENT, onChange);
-    window.removeEventListener('storage', onChange);
-  };
-}
-
-function readPreference(): Preference {
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    return stored === 'light' || stored === 'dark' ? stored : 'system';
-  } catch {
-    return 'system';
-  }
-}
+const NEXT: Record<Preference, Preference> = { light: 'dark', dark: 'light' };
+const LABEL: Record<Preference, string> = { light: 'Light theme', dark: 'Dark theme' };
 
 export function ThemeToggle({ className = '', showLabel = false }: { className?: string; showLabel?: boolean }) {
-  const preference = useSyncExternalStore(subscribePreference, readPreference, () => 'system' as Preference);
+  // Read from the page's class, not from storage, so it stays right when storage is blocked.
+  const preference: Preference = useIsDark() ? 'dark' : 'light';
 
   const choose = (next: Preference) => {
     try {
-      if (next === 'system') localStorage.removeItem(STORAGE_KEY);
-      else localStorage.setItem(STORAGE_KEY, next);
+      localStorage.setItem(STORAGE_KEY, next);
+      window.__kcApplyTheme?.();
     } catch {
       // Storage blocked: the choice still applies until the page is reloaded.
-      document.documentElement.classList.toggle(
-        'dark',
-        next === 'dark' || (next === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches),
-      );
-      return;
+      document.documentElement.classList.toggle('dark', next === 'dark');
     }
-    window.__kcApplyTheme?.();
-    window.dispatchEvent(new Event(PREFERENCE_EVENT));
   };
 
-  const Icon = preference === 'dark' ? Moon : preference === 'light' ? Sun : Monitor;
+  const Icon = preference === 'dark' ? Moon : Sun;
   const nextLabel = LABEL[NEXT[preference]];
 
   return (
